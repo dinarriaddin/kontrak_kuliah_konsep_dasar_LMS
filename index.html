@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengembangan LMS Berbasis ICT - Konsep Dasar LMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f1a;
+            --bg-secondary: #111827;
+            --fg: #f1f5f9;
+            --muted: #64748b;
+            --accent: #10b981;
+            --accent-light: #34d399;
+            --card: #1e293b;
+            --border: #334155;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Background Pattern */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(59, 130, 246, 0.1), transparent),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-secondary) 100%);
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: linear-gradient(180deg, white 0%, transparent 70%);
+        }
+
+        /* Navigation */
+        .nav-tab {
+            position: relative;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            color: var(--muted);
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .nav-tab:hover {
+            color: var(--fg);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .nav-tab.active {
+            color: var(--accent);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .lms-card {
+            background: linear-gradient(135deg, var(--card) 0%, rgba(30, 41, 59, 0.8) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .lms-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.1);
+        }
+
+        .lms-card.selected {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, var(--card) 100%);
+        }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 2rem;
+            border-left: 2px solid var(--border);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .timeline-item:last-child {
+            border-left: 2px solid transparent;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Quiz */
+        .quiz-option {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .quiz-option.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--info);
+        }
+
+        /* Feature Tags */
+        .feature-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 999px;
+            font-size: 0.875rem;
+            color: var(--accent-light);
+        }
+
+        /* Accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .accordion-content.open {
+            max-height: 1000px;
+        }
+
+        /* Floating Elements */
+        .float-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Particles */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .nav-tab {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-opacity-80" style="background: rgba(10, 15, 26, 0.9);">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold" style="color: var(--fg);">
+                        Pengembangan LMS Berbasis ICT
+                    </h1>
+                    <p class="text-sm mt-1" style="color: var(--muted);">
+                        Sub-CPMK 1: Konsep Dasar LMS
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-xs" style="color: var(--muted);">Progres Materi</p>
+                        <p class="font-semibold" style="color: var(--accent);" id="progressText">0%</p>
+                    </div>
+                    <div class="w-32 progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="sticky top-[88px] z-40 backdrop-blur-xl py-4" style="background: rgba(10, 15, 26, 0.8);">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex gap-2 overflow-x-auto pb-2" id="navTabs">
+                <button class="nav-tab active" data-section="kontrak" onclick="switchSection('kontrak')">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        Kontrak Kuliah
+                    </span>
+                </button>
+                <button class="nav-tab" data-section="definisi" onclick="switchSection('definisi')">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Definisi LMS
+                    </span>
+                </button>
+                <button class="nav-tab" data-section="sejarah" onclick="switchSection('sejarah')">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Sejarah LMS
+                    </span>
+                </button>
+                <button class="nav-tab" data-section="jenis" onclick="switchSection('jenis')">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                        Jenis LMS
+                    </span>
+                </button>
+                <button class="nav-tab" data-section="perbandingan" onclick="switchSection('perbandingan')">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        Perbandingan
+                    </span>
+                </button>
+                <button class="nav-tab" data-section="kuis" onclick="switchSection('kuis')">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                        </svg>
+                        Kuis
+                    </span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Section: Kontrak Kuliah -->
+        <section id="kontrak" class="content-section active">
+            <div class="grid lg:grid-cols-2 gap-8 items-start">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4" style="background: rgba(16, 185, 129, 0.2); color: var(--accent);">
+                        Pertemuan 1
+                    </span>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6">Kontrak Kuliah</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="lms-card" onclick="toggleAccordion(this)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(16, 185, 129, 0.2);">
+                                        <svg class="w-5 h-5" style="color: var(--accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="font-semibold">Capaian Pembelajaran</h3>
+                                </div>
+                                <svg class="w-5 h-5 transition-transform accordion-icon" style="color: var(--muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="pt-4 mt-4 border-t" style="border-color: var(--border);">
+                                    <p class="mb-3" style="color: var(--muted);">Sub-CPMK 1:</p>
+                                    <p class="font-medium" style="color: var(--fg);">Mahasiswa mampu menjelaskan konsep dasar LMS, karakteristik, dan jenis-jenis LMS yang tersedia.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lms-card" onclick="toggleAccordion(this)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(59, 130, 246, 0.2);">
+                                        <svg class="w-5 h-5" style="color: var(--info);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="font-semibold">Waktu & Metode</h3>
+                                </div>
+                                <svg class="w-5 h-5 transition-transform accordion-icon" style="color: var(--muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="pt-4 mt-4 border-t" style="border-color: var(--border);">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p class="text-sm" style="color: var(--muted);">Durasi</p>
+                                            <p class="font-semibold">2 x 50 Menit</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm" style="color: var(--muted);">Metode</p>
+                                            <p class="font-semibold">Ceramah Interaktif</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lms-card" onclick="toggleAccordion(this)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(245, 158, 11, 0.2);">
+                                        <svg class="w-5 h-5" style="color: var(--warning);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="font-semibold">Kriteria Penilaian</h3>
+                                </div>
+                                <svg class="w-5 h-5 transition-transform accordion-icon" style="color: var(--muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="pt-4 mt-4 border-t" style="border-color: var(--border);">
+                                    <ul class="space-y-2">
+                                        <li class="flex items-start gap-2">
+                                            <svg class="w-5 h-5 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span>Pemahaman konsep dan partisipasi diskusi</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <svg class="w-5 h-5 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span>Kuis lisan di akhir kelas (5 pertanyaan)</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <svg class="w-5 h-5 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span>Lembar observasi diskusi kelompok</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:sticky lg:top-48">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-blue-500/20 blur-3xl rounded-full"></div>
+                        <div class="relative lms-card" style="background: linear-gradient(135deg, var(--card) 0%, rgba(16, 185, 129, 0.1) 100%);">
+                            <h3 class="text-xl font-bold mb-6">Indikator Keberhasilan</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold" style="background: var(--accent); color: var(--bg);">1</div>
+                                    <div>
+                                        <p class="font-medium">Memahami Konsep Dasar</p>
+                                        <p class="text-sm" style="color: var(--muted);">Menjelaskan definisi dan karakteristik LMS yang baik</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold" style="background: var(--accent); color: var(--bg);">2</div>
+                                    <div>
+                                        <p class="font-medium">Membedakan Jenis LMS</p>
+                                        <p class="text-sm" style="color: var(--muted);">Membandingkan minimal 3 platform LMS</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold" style="background: var(--accent); color: var(--bg);">3</div>
+                                    <div>
+                                        <p class="font-medium">Analisis Kelayakan</p>
+                                        <p class="text-sm" style="color: var(--muted);">Menjelaskan kelebihan dan kekurangan masing-masing LMS</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Definisi LMS -->
+        <section id="definisi" class="content-section">
+            <div class="max-w-4xl">
+                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4" style="background: rgba(59, 130, 246, 0.2); color: var(--info);">
+                    Materi Pokok
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold mb-8">Definisi & Karakteristik LMS</h2>
+                
+                <div class="relative mb-12">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-emerald-500/10 blur-3xl rounded-2xl"></div>
+                    <div class="relative lms-card text-center py-12">
+                        <svg class="w-16 h-16 mx-auto mb-6" style="color: var(--accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                        </svg>
+                        <h3 class="text-2xl font-bold mb-4">Learning Management System</h3>
+                        <p class="text-lg max-w-2xl mx-auto" style="color: var(--muted);">
+                            Platform perangkat lunak berbasis web yang dirancang untuk membuat, mengelola, dan menyampaikan konten pembelajaran secara digital, serta melacak kemajuan dan kinerja peserta didik.
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-6">Karakteristik LMS yang Baik</h3>
+                
+                <div class="grid md:grid-cols-2 gap-4 mb-12">
+                    <div class="lms-card group" data-feature="aksesibilitas">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all" style="background: rgba(16, 185, 129, 0.2);">
+                                <svg class="w-6 h-6" style="color: var(--accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Aksesibilitas</h4>
+                                <p class="text-sm" style="color: var(--muted);">Dapat diakses kapan saja dan di mana saja melalui berbagai perangkat (desktop, tablet, mobile).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group" data-feature="interaktivitas">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all" style="background: rgba(59, 130, 246, 0.2);">
+                                <svg class="w-6 h-6" style="color: var(--info);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Interaktivitas</h4>
+                                <p class="text-sm" style="color: var(--muted);">Mendukung komunikasi dua arah melalui forum diskusi, chat, dan fitur kolaborasi.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group" data-feature="tracking">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all" style="background: rgba(245, 158, 11, 0.2);">
+                                <svg class="w-6 h-6" style="color: var(--warning);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Tracking & Reporting</h4>
+                                <p class="text-sm" style="color: var(--muted);">Mampu melacak kemajuan belajar dan menghasilkan laporan yang komprehensif.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group" data-feature="konten">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all" style="background: rgba(168, 85, 247, 0.2);">
+                                <svg class="w-6 h-6" style="color: #a855f7;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Manajemen Konten</h4>
+                                <p class="text-sm" style="color: var(--muted);">Memudahkan pengelolaan materi pembelajaran dalam berbagai format (video, dokumen, kuis).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group" data-feature="skalabilitas">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all" style="background: rgba(236, 72, 153, 0.2);">
+                                <svg class="w-6 h-6" style="color: #ec4899;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Skalabilitas</h4>
+                                <p class="text-sm" style="color: var(--muted);">Dapat menangani peningkatan jumlah pengguna tanpa penurunan kinerja yang signifikan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group" data-feature="keamanan">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all" style="background: rgba(34, 197, 94, 0.2);">
+                                <svg class="w-6 h-6" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Keamanan Data</h4>
+                                <p class="text-sm" style="color: var(--muted);">Menjamin keamanan dan privasi data pengguna dengan enkripsi dan kontrol akses.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Sejarah LMS -->
+        <section id="sejarah" class="content-section">
+            <div class="max-w-4xl">
+                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4" style="background: rgba(245, 158, 11, 0.2); color: var(--warning);">
+                    Timeline
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Sejarah & Evolusi LMS</h2>
+                <p class="mb-12" style="color: var(--muted);">Perjalanan transformasi pembelajaran digital dari sistem sederhana hingga platform modern berbasis cloud.</p>
+                
+                <div class="relative pl-4" id="timeline">
+                    <div class="timeline-item" data-year="1960">
+                        <div class="mb-2">
+                            <span class="px-2 py-1 rounded text-sm font-medium" style="background: rgba(16, 185, 129, 0.2); color: var(--accent);">1960-an</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Era Computer-Based Training (CBT)</h3>
+                        <p style="color: var(--muted);">Sistem PLATO (Programmed Logic for Automatic Teaching Operations) dikembangkan di University of Illinois. Pembelajaran berbasis komputer pertama kali diperkenalkan dengan sistem mainframe.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="1990">
+                        <div class="mb-2">
+                            <span class="px-2 py-1 rounded text-sm font-medium" style="background: rgba(59, 130, 246, 0.2); color: var(--info);">1990-an</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Kelahiran LMS Modern</h3>
+                        <p style="color: var(--muted);">Istilah "Learning Management System" mulai populer. Blackboard (1997) dan WebCT (1995) hadir sebagai platform komersial pertama. Fokus pada manajemen kursus dan konten.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="2000">
+                        <div class="mb-2">
+                            <span class="px-2 py-1 rounded text-sm font-medium" style="background: rgba(245, 158, 11, 0.2); color: var(--warning);">2000-an</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Era Open Source & SCORM</h3>
+                        <p style="color: var(--muted);">Moodle diluncurkan (2002) sebagai LMS open source. Standar SCORM diperkenalkan untuk interoperabilitas konten. E-learning mulai diadopsi secara luas di institusi pendidikan.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="2010">
+                        <div class="mb-2">
+                            <span class="px-2 py-1 rounded text-sm font-medium" style="background: rgba(168, 85, 247, 0.2); color: #a855f7;">2010-an</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Cloud & Mobile Learning</h3>
+                        <p style="color: var(--muted);">Canvas (2011) dan Google Classroom (2014) hadir dengan pendekatan cloud-based. Fokus pada UX dan integrasi dengan tools lain. Mobile learning menjadi kebutuhan utama.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="2020">
+                        <div class="mb-2">
+                            <span class="px-2 py-1 rounded text-sm font-medium" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">2020-sekarang</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">AI & Personalized Learning</h3>
+                        <p style="color: var(--muted);">Integrasi AI untuk pembelajaran adaptif. Microlearning dan gamifikasi menjadi tren. LMS bertransformasi menjadi Learning Experience Platform (LXP) dengan personalisasi tinggi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Jenis LMS -->
+        <section id="jenis" class="content-section">
+            <div class="max-w-6xl">
+                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4" style="background: rgba(168, 85, 247, 0.2); color: #a855f7;">
+                    Klasifikasi
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Jenis-Jenis LMS</h2>
+                <p class="mb-12" style="color: var(--muted);">Memahami kategori LMS membantu dalam memilih platform yang tepat sesuai kebutuhan institusi.</p>
+
+                <div class="grid lg:grid-cols-2 gap-8 mb-12">
+                    <!-- Open Source vs Proprietary -->
+                    <div class="lms-card">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(16, 185, 129, 0.2);">
+                                <svg class="w-5 h-5" style="color: var(--accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                                </svg>
+                            </div>
+                            Berbasis Kode Sumber
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-xl" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);">
+                                <h4 class="font-semibold mb-2" style="color: var(--accent);">Open Source</h4>
+                                <ul class="text-sm space-y-1" style="color: var(--muted);">
+                                    <li>Gratis tanpa biaya lisensi</li>
+                                    <li>Kode dapat dimodifikasi</li>
+                                    <li>Butuh keahlian teknis</li>
+                                    <li>Contoh: Moodle, Canvas OSS</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="p-4 rounded-xl" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);">
+                                <h4 class="font-semibold mb-2" style="color: var(--info);">Proprietary</h4>
+                                <ul class="text-sm space-y-1" style="color: var(--muted);">
+                                    <li>Berbayar (lisensi/subscription)</li>
+                                    <li>Support dari vendor</li>
+                                    <li>Siap pakai</li>
+                                    <li>Contoh: Blackboard, D2L</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cloud vs Self-Hosted -->
+                    <div class="lms-card">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(59, 130, 246, 0.2);">
+                                <svg class="w-5 h-5" style="color: var(--info);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                                </svg>
+                            </div>
+                            Berbasis Hosting
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-xl" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3);">
+                                <h4 class="font-semibold mb-2" style="color: var(--warning);">Cloud-Based (SaaS)</h4>
+                                <ul class="text-sm space-y-1" style="color: var(--muted);">
+                                    <li>Hosting ditangkal vendor</li>
+                                    <li>Akses dari mana saja</li>
+                                    <li>Update otomatis</li>
+                                    <li>Contoh: Google Classroom, Canvas Cloud</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="p-4 rounded-xl" style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.3);">
+                                <h4 class="font-semibold mb-2" style="color: #a855f7;">Self-Hosted</h4>
+                                <ul class="text-sm space-y-1" style="color: var(--muted);">
+                                    <li>Instalasi di server sendiri</li>
+                                    <li>Kontrol penuh atas data</li>
+                                    <li>Tanggung jawab maintenance</li>
+                                    <li>Contoh: Moodle self-hosted</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Comparison -->
+                <div class="lms-card">
+                    <h3 class="text-xl font-bold mb-6">Pilih Kriteria LMS Anda</h3>
+                    <p class="text-sm mb-6" style="color: var(--muted);">Klik kriteria untuk melihat rekomendasi jenis LMS yang sesuai.</p>
+                    
+                    <div class="flex flex-wrap gap-3 mb-6" id="criteriaSelector">
+                        <button class="feature-tag cursor-pointer transition-all hover:scale-105" onclick="toggleCriteria(this, 'budget')" data-criteria="budget">
+                            Budget Terbatas
+                        </button>
+                        <button class="feature-tag cursor-pointer transition-all hover:scale-105" onclick="toggleCriteria(this, 'control')" data-criteria="control">
+                            Kontrol Penuh Data
+                        </button>
+                        <button class="feature-tag cursor-pointer transition-all hover:scale-105" onclick="toggleCriteria(this, 'ease')" data-criteria="ease">
+                            Kemudahan Penggunaan
+                        </button>
+                        <button class="feature-tag cursor-pointer transition-all hover:scale-105" onclick="toggleCriteria(this, 'support')" data-criteria="support">
+                            Support Profesional
+                        </button>
+                        <button class="feature-tag cursor-pointer transition-all hover:scale-105" onclick="toggleCriteria(this, 'custom')" data-criteria="custom">
+                            Kustomisasi Tinggi
+                        </button>
+                    </div>
+                    
+                    <div id="recommendationBox" class="p-4 rounded-xl hidden" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <h4 class="font-semibold mb-2">Rekomendasi:</h4>
+                        <p id="recommendationText" style="color: var(--muted);"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Perbandingan -->
+        <section id="perbandingan" class="content-section">
+            <div class="max-w-6xl">
+                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">
+                    Studi Kasus
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Perbandingan Platform LMS</h2>
+                <p class="mb-8" style="color: var(--muted);">Klik kartu untuk melihat detail fitur dari masing-masing platform.</p>
+
+                <!-- LMS Cards -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                    <!-- Moodle -->
+                    <div class="lms-card cursor-pointer" onclick="selectLMS('moodle')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-bold" style="background: linear-gradient(135deg, #f9a825 0%, #ff8f00 100%); color: white;">
+                                M
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Moodle</h3>
+                                <span class="text-sm" style="color: var(--accent);">Open Source</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-4" style="color: var(--muted);">Platform LMS open source paling populer dengan fitur lengkap dan komunitas besar.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Gratis</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">500+ Plugin</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">SCORM</span>
+                        </div>
+                    </div>
+
+                    <!-- Google Classroom -->
+                    <div class="lms-card cursor-pointer" onclick="selectLMS('classroom')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-bold" style="background: linear-gradient(135deg, #4285f4 0%, #34a853 50%, #fbbc05 75%, #ea4335 100%); color: white;">
+                                G
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Google Classroom</h3>
+                                <span class="text-sm" style="color: var(--info);">Cloud-Based</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-4" style="color: var(--muted);">LMS ringan dengan integrasi sempurna ke ekosistem Google for Education.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Gratis</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">G-Suite</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Mobile App</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas -->
+                    <div class="lms-card cursor-pointer" onclick="selectLMS('canvas')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-bold" style="background: linear-gradient(135deg, #e7192b 0%, #c9161d 100%); color: white;">
+                                C
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Canvas LMS</h3>
+                                <span class="text-sm" style="color: var(--warning);">Hybrid</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-4" style="color: var(--muted);">LMS modern dengan UX terbaik, tersedia versi open source dan cloud.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Open Source</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Cloud</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">API</span>
+                        </div>
+                    </div>
+
+                    <!-- Edmodo -->
+                    <div class="lms-card cursor-pointer" onclick="selectLMS('edmodo')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-bold" style="background: linear-gradient(135deg, #3b7dd8 0%, #2563eb 100%); color: white;">
+                                E
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Edmodo</h3>
+                                <span class="text-sm" style="color: var(--info);">Cloud-Based</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-4" style="color: var(--muted);">Platform sosial untuk pendidikan dengan tampilan seperti jejaring sosial.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Gratis</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Social</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">K-12</span>
+                        </div>
+                    </div>
+
+                    <!-- Schoology -->
+                    <div class="lms-card cursor-pointer" onclick="selectLMS('schoology')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-bold" style="background: linear-gradient(135deg, #1c5d7d 0%, #0d4a6b 100%); color: white;">
+                                S
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Schoology</h3>
+                                <span class="text-sm" style="color: #a855f7;">Proprietary</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-4" style="color: var(--muted);">LMS komprehensif yang diakuisisi PowerSchool, populer di sekolah K-12.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Berbayar</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Assessment</span>
+                            <span class="px-2 py-1 rounded text-xs" style="background: var(--bg-secondary); color: var(--muted);">Analytics</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Panel -->
+                <div id="detailPanel" class="lms-card hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-bold" id="detailTitle">Detail Platform</h3>
+                        <button onclick="closeDetail()" class="p-2 rounded-lg hover:bg-white/10 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="detailContent"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Kuis -->
+        <section id="kuis" class="content-section">
+            <div class="max-w-3xl mx-auto">
+                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">
+                    Evaluasi
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Kuis Interaktif</h2>
+                <p class="mb-8" style="color: var(--muted);">Uji pemahaman Anda tentang konsep dasar LMS. Jawab 5 pertanyaan berikut dengan memilih jawaban yang paling tepat.</p>
+
+                <div class="lms-card mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-semibold">Progress Kuis</h3>
+                        <span id="quizProgress" style="color: var(--accent);">Soal 1 dari 5</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="quizProgressBar" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <div id="quizContainer">
+                    <!-- Question will be rendered here -->
+                </div>
+
+                <div class="flex justify-between items-center mt-6">
+                    <button id="prevBtn" onclick="prevQuestion()" class="px-6 py-3 rounded-xl font-medium transition-all hover:scale-105" style="background: var(--card); border: 1px solid var(--border);" disabled>
+                        Sebelumnya
+                    </button>
+                    <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-3 rounded-xl font-medium transition-all hover:scale-105" style="background: var(--accent); color: var(--bg);">
+                        Selanjutnya
+                    </button>
+                </div>
+
+                <!-- Result -->
+                <div id="quizResult" class="hidden mt-8 lms-card text-center">
+                    <div class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(34, 197, 94, 0.2));">
+                        <svg class="w-10 h-10" style="color: var(--accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Kuis Selesai</h3>
+                    <p class="text-4xl font-bold mb-4" style="color: var(--accent);" id="scoreText">0/5</p>
+                    <p style="color: var(--muted);" id="resultMessage"></p>
+                    <button onclick="resetQuiz()" class="mt-6 px-6 py-3 rounded-xl font-medium transition-all hover:scale-105" style="background: var(--accent); color: var(--bg);">
+                        Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t py-8 mt-16" style="border-color: var(--border);">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p style="color: var(--muted);">Pengembangan LMS Berbasis ICT - Pertemuan 1</p>
+            <p class="text-sm mt-2" style="color: var(--border);">TM: 2 x 50 Menit</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data Initialization - MUST be before any function calls
+        const quizData = [
+            {
+                question: "Apa kepanjangan dari LMS dalam konteks pendidikan?",
+                options: [
+                    "Learning Management System",
+                    "Lesson Management Software",
+                    "Learning Material System",
+                    "Lesson Material Software"
+                ],
+                correct: 0
+            },
+            {
+                question: "Manakah yang merupakan karakteristik LMS open source seperti Moodle?",
+                options: [
+                    "Memerlukan biaya lisensi tahunan",
+                    "Kode sumber dapat dimodifikasi oleh pengguna",
+                    "Hosting wajib disediakan oleh vendor",
+                    "Tidak memerlukan keahlian teknis untuk instalasi"
+                ],
+                correct: 1
+            },
+            {
+                question: "Platform LMS mana yang memiliki integrasi terbaik dengan Google Drive?",
+                options: [
+                    "Moodle",
+                    "Canvas",
+                    "Google Classroom",
+                    "Schoology"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa kelebihan utama LMS berbasis cloud dibandingkan self-hosted?",
+                options: [
+                    "Kontrol penuh atas data pengguna",
+                    "Tidak memerlukan koneksi internet",
+                    "Maintenance dan update ditangani vendor",
+                    "Biaya awal lebih murah"
+                ],
+                correct: 2
+            },
+            {
+                question: "Standar apa yang memungkinkan konten e-learning dapat digunakan di berbagai LMS?",
+                options: [
+                    "HTML5",
+                    "SCORM",
+                    "API",
+                    "HTTPS"
+                ],
+                correct: 1
+            }
+        ];
+
+        const lmsDetails = {
+            moodle: {
+                title: "Moodle - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: var(--accent);">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Gratis dan open source
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    500+ plugin tersedia
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Komunitas besar dan aktif
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Fully customizable
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: #ef4444;">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Perlu server sendiri
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    UI kurang modern
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Butuh keahlian teknis
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Maintenance mandiri
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 rounded-xl" style="background: var(--bg-secondary);">
+                        <h4 class="font-semibold mb-2">Cocok Untuk:</h4>
+                        <p class="text-sm" style="color: var(--muted);">Institusi dengan tim IT sendiri, kebutuhan kustomisasi tinggi, dan anggaran terbatas untuk lisensi.</p>
+                    </div>
+                `
+            },
+            classroom: {
+                title: "Google Classroom - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: var(--accent);">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Gratis untuk sekolah
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Integrasi Google Suite
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    UI sangat intuitif
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Tidak perlu instalasi
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: #ef4444;">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Fitur terbatas
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Tidak ada gradebook advance
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Butuh akun Google
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Tidak mendukung SCORM
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 rounded-xl" style="background: var(--bg-secondary);">
+                        <h4 class="font-semibold mb-2">Cocok Untuk:</h4>
+                        <p class="text-sm" style="color: var(--muted);">Sekolah K-12, kelas dengan kebutuhan distribusi tugas sederhana, institusi yang sudah menggunakan ekosistem Google.</p>
+                    </div>
+                `
+            },
+            canvas: {
+                title: "Canvas LMS - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: var(--accent);">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    UI modern dan responsif
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Open source & cloud option
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    API terbuka & LTI support
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    SpeedGrader yang powerful
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: #ef4444;">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Cloud version berbayar
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Plugin lebih sedikit dari Moodle
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Kurva belajar untuk fitur advance
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Biaya bisa tinggi untuk institusi besar
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 rounded-xl" style="background: var(--bg-secondary);">
+                        <h4 class="font-semibold mb-2">Cocok Untuk:</h4>
+                        <p class="text-sm" style="color: var(--muted);">Universitas dan institusi pendidikan tinggi yang menginginkan LMS modern dengan UX terbaik dan fleksibilitas hosting.</p>
+                    </div>
+                `
+            },
+            edmodo: {
+                title: "Edmodo - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: var(--accent);">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Interface seperti sosial media
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Gratis untuk fitur dasar
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Mudah untuk siswa muda
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Parent account tersedia
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: #ef4444;">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Fitur assessment terbatas
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Tidak cocok untuk universitas
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Isu keamanan di masa lalu
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            schoology: {
+                title: "Schoology - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: var(--accent);">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Assessment tools lengkap
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Analytics dan reporting
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Integrasi SIS yang baik
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    Support profesional
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-3" style="color: #ef4444;">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm" style="color: var(--muted);">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Berbayar (subscription)
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    Akuisisi PowerSchool
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5" style="color: #ef4444;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    UI kurang modern
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        const recommendations = {
+            budget: "Pertimbangkan LMS Open Source seperti Moodle (gratis, self-hosted) atau Google Classroom (gratis, cloud-based).",
+            control: "LMS Self-Hosted seperti Moodle atau Canvas Open Source memberikan kontrol penuh atas data dan server.",
+            ease: "Google Classroom atau Canvas Cloud menawarkan kemudahan penggunaan dengan setup minimal dan UI intuitif.",
+            support: "LMS Proprietary seperti Canvas Cloud atau Schoology menyediakan support profesional 24/7 dari vendor.",
+            custom: "Moodle dengan 500+ plugin dan akses ke source code memberikan fleksibilitas kustomisasi tertinggi."
+        };
+
+        // State Variables - Initialize before use
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = [];
+        let visitedSections = new Set(['kontrak']);
+
+        // DOM Elements - Initialize after DOM is ready
+        let progressFill = null;
+        let progressText = null;
+        let quizContainer = null;
+        let quizProgress = null;
+        let quizProgressBar = null;
+        let prevBtn = null;
+        let nextBtn = null;
+        let quizResult = null;
+        let scoreText = null;
+        let resultMessage = null;
+        let detailPanel = null;
+        let detailTitle = null;
+        let detailContent = null;
+        let recommendationBox = null;
+        let recommendationText = null;
+
+        // Initialize DOM elements after page load
+        document.addEventListener('DOMContentLoaded', function() {
+            progressFill = document.getElementById('progressFill');
+            progressText = document.getElementById('progressText');
+            quizContainer = document.getElementById('quizContainer');
+            quizProgress = document.getElementById('quizProgress');
+            quizProgressBar = document.getElementById('quizProgressBar');
+            prevBtn = document.getElementById('prevBtn');
+            nextBtn = document.getElementById('nextBtn');
+            quizResult = document.getElementById('quizResult');
+            scoreText = document.getElementById('scoreText');
+            resultMessage = document.getElementById('resultMessage');
+            detailPanel = document.getElementById('detailPanel');
+            detailTitle = document.getElementById('detailTitle');
+            detailContent = document.getElementById('detailContent');
+            recommendationBox = document.getElementById('recommendationBox');
+            recommendationText = document.getElementById('recommendationText');
+
+            // Initialize quiz
+            renderQuestion();
+            
+            // Initialize timeline animation
+            initTimelineObserver();
+            
+            // Initialize particles
+            initParticles();
+        });
+
+        // Navigation
+        function switchSection(sectionId) {
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.section === sectionId) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Update content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            // Track visited sections
+            visitedSections.add(sectionId);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const totalSections = 6;
+            const progress = Math.round((visitedSections.size / totalSections) * 100);
+            if (progressFill) progressFill.style.width = progress + '%';
+            if (progressText) progressText.textContent = progress + '%';
+        }
+
+        // Accordion
+        function toggleAccordion(element) {
+            const content = element.querySelector('.accordion-content');
+            const icon = element.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        // Timeline Animation
+        function initTimelineObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, index * 150);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                observer.observe(item);
+            });
+        }
+
+        // Criteria Selection
+        function toggleCriteria(element, criteria) {
+            element.classList.toggle('selected');
+            
+            const selectedCriteria = document.querySelectorAll('.feature-tag.selected');
+            
+            if (selectedCriteria.length > 0) {
+                if (recommendationBox) recommendationBox.classList.remove('hidden');
+                const texts = [];
+                selectedCriteria.forEach(el => {
+                    const c = el.dataset.criteria;
+                    if (recommendations[c]) texts.push(recommendations[c]);
+                });
+                if (recommendationText) recommendationText.innerHTML = texts.join('<br><br>');
+            } else {
+                if (recommendationBox) recommendationBox.classList.add('hidden');
+            }
+        }
+
+        // LMS Selection
+        function selectLMS(platform) {
+            if (!lmsDetails[platform]) return;
+            
+            if (detailPanel) detailPanel.classList.remove('hidden');
+            if (detailTitle) detailTitle.textContent = lmsDetails[platform].title;
+            if (detailContent) detailContent.innerHTML = lmsDetails[platform].content;
+            
+            if (detailPanel) {
+                detailPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function closeDetail() {
+            if (detailPanel) detailPanel.classList.add('hidden');
+        }
+
+        // Quiz Functions
+        function renderQuestion() {
+            if (!quizContainer) return;
+            
+            const q = quizData[currentQuestion];
+            if (!q) return;
+            
+            const selectedAnswer = answered[currentQuestion];
+            
+            quizContainer.innerHTML = `
+                <div class="lms-card">
+                    <h3 class="text-xl font-bold mb-6">${q.question}</h3>
+                    <div class="space-y-3">
+                        ${q.options.map((opt, i) => `
+                            <div class="quiz-option ${selectedAnswer === i ? 'selected' : ''}" onclick="selectAnswer(${i})">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center ${selectedAnswer === i ? 'border-current' : ''}" style="border-color: var(--border);">
+                                        ${selectedAnswer === i ? '<div class="w-3 h-3 rounded-full" style="background: var(--accent);"></div>' : ''}
+                                    </div>
+                                    <span>${opt}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            updateQuizUI();
+        }
+
+        function selectAnswer(index) {
+            answered[currentQuestion] = index;
+            renderQuestion();
+        }
+
+        function updateQuizUI() {
+            if (!quizProgress || !quizProgressBar || !prevBtn || !nextBtn) return;
+            
+            quizProgress.textContent = `Soal ${currentQuestion + 1} dari 5`;
+            quizProgressBar.style.width = ((currentQuestion + 1) / 5 * 100) + '%';
+            
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.textContent = 'Selesai';
+            } else {
+                nextBtn.textContent = 'Selanjutnya';
+            }
+        }
+
+        function nextQuestion() {
+            if (answered[currentQuestion] === undefined) {
+                alert('Silakan pilih jawaban terlebih dahulu');
+                return;
+            }
+
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            score = 0;
+            answered.forEach((ans, i) => {
+                if (quizData[i] && ans === quizData[i].correct) {
+                    score++;
+                }
+            });
+
+            if (quizContainer) quizContainer.classList.add('hidden');
+            if (prevBtn) prevBtn.classList.add('hidden');
+            if (nextBtn) nextBtn.classList.add('hidden');
+            if (quizResult) quizResult.classList.remove('hidden');
+            if (scoreText) scoreText.textContent = `${score}/5`;
+
+            if (resultMessage) {
+                if (score === 5) {
+                    resultMessage.textContent = 'Luar biasa! Anda menguasai materi dengan sangat baik.';
+                } else if (score >= 3) {
+                    resultMessage.textContent = 'Bagus! Anda memahami sebagian besar materi. Terus tingkatkan!';
+                } else {
+                    resultMessage.textContent = 'Perlu belajar lebih lanjut. Silakan ulangi materi dan coba lagi.';
+                }
+            }
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = [];
+            
+            if (quizContainer) quizContainer.classList.remove('hidden');
+            if (prevBtn) prevBtn.classList.remove('hidden');
+            if (nextBtn) nextBtn.classList.remove('hidden');
+            if (quizResult) quizResult.classList.add('hidden');
+            
+            renderQuestion();
+        }
+
+        // Particles
+        function initParticles() {
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.animationDuration = (5 + Math.random() * 10) + 's';
+                document.body.appendChild(particle);
+                
+                animateParticle(particle);
+            }
+        }
+
+        function animateParticle(particle) {
+            const startX = parseFloat(particle.style.left);
+            const startY = parseFloat(particle.style.top);
+            
+            let time = 0;
+            const speed = 0.02;
+            
+            function move() {
+                time += speed;
+                
+                const newX = startX + Math.sin(time) * 2;
+                const newY = startY + Math.cos(time * 0.5) * 1.5;
+                
+                particle.style.left = Math.max(0, Math.min(100, newX)) + '%';
+                particle.style.top = Math.max(0, Math.min(100, newY)) + '%';
+                
+                requestAnimationFrame(move);
+            }
+            
+            // Check for reduced motion preference
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                move();
+            }
+        }
+    </script>
+</body>
+</html>
